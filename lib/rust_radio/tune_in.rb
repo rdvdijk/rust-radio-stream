@@ -44,7 +44,7 @@ module RustRadio
     private
 
     def connection
-      Faraday.new(url: 'http://air.radiotime.com') do |faraday|
+      Faraday.new(url: 'https://air.radiotime.com') do |faraday|
         faraday.adapter Faraday.default_adapter
       end
     end

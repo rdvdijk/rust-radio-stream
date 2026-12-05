@@ -27,11 +27,11 @@ module RustRadio
     end
 
     def info
-      flac = FlacInfo.new(full_file_path)
+      tags = FlacInfo.new(full_file_path).tags
       {
-        title: flac.tags['TITLE'],
-        artist: flac.tags['ARTIST'],
-        album: flac.tags['ALBUM']
+        title: utf8(tags['TITLE']),
+        artist: utf8(tags['ARTIST']),
+        album: utf8(tags['ALBUM'])
       }
     rescue StandardError => e
       RustRadio.logger.warn("Can't read the tags of #{full_file_path}: #{e.class}: #{e.message}")
@@ -45,6 +45,13 @@ module RustRadio
     end
 
     private
+
+    # FlacInfo returns tags as binary strings, but Vorbis comments are UTF-8
+    # by spec. Invalid bytes become U+FFFD, so a badly tagged file still
+    # streams.
+    def utf8(tag)
+      String.new(tag, encoding: Encoding::UTF_8).scrub if tag
+    end
 
     def database_info
       { title:, artist: show.artist, album: show.long_title }
